@@ -11,7 +11,7 @@
 
   const A = globalThis.MercariAnalyzer;
   chrome.storage.sync.get(null, (s) => {
-    chrome.storage.local.get(['gameOverrides', 'apiKey', 'model', 'autoPhoto', 'provider', 'geminiKey', 'geminiModel', 'autoEnglish', 'photoModel'], (l) => {
+    chrome.storage.local.get(['gameOverrides', 'apiKey', 'model', 'autoPhoto', 'provider', 'geminiKey', 'geminiModel', 'autoEnglish', 'photoModel', 'claudeBase'], (l) => {
       // tabel lama v0.3 (customGames) berisi salinan penuh data lama -> dibuang agar data baru tidak tertimpa
       chrome.storage.local.remove('customGames');
       fill({ ...D, ...(s || {}) }, A.mergeGames(globalThis.MCA_DEFAULT_GAMES, l.gameOverrides));
@@ -21,6 +21,7 @@
       $('photoModel').value = l.photoModel || '';
       $('apiKey').value = l.apiKey || '';
       $('model').value = l.model || '';
+      $('claudeBase').value = l.claudeBase || '';
       $('autoPhoto').checked = !!l.autoPhoto;
       $('autoEnglish').checked = l.autoEnglish !== false;
     });
@@ -33,8 +34,18 @@
     });
   };
 
+  // Router Claude selain Classai: minta izin akses ke alamatnya (harus dari klik pengguna).
+  function routerPermission(base) {
+    let origin = '';
+    try { origin = base ? new URL(base).origin : ''; } catch (e) { return Promise.resolve(false); }
+    if (!origin || origin === 'https://router.classai.id' || /api\.anthropic\.com$/i.test(origin)) return Promise.resolve(true);
+    return chrome.permissions.request({ origins: [origin + '/*'] }).catch(() => false);
+  }
+
   $('save').onclick = () => {
     $('err').textContent = '';
+    const claudeBase = $('claudeBase').value.trim().replace(/\/+$/, '');
+    routerPermission(claudeBase).then((ok) => { if (!ok) $('err').textContent = 'Base URL Claude tidak valid atau izin aksesnya ditolak — baca foto lewat router tidak akan jalan.'; });
     let games;
     try {
       games = JSON.parse($('games').value);
@@ -56,7 +67,7 @@
     const overrides = games.filter((g) => base.get(g.id) !== JSON.stringify(g));
     chrome.storage.sync.set(s, () =>
       chrome.storage.local.set(
-        { gameOverrides: overrides, provider: $('provider').value, geminiKey: $('geminiKey').value.trim(), geminiModel: $('geminiModel').value.trim(), photoModel: $('photoModel').value.trim(), apiKey: $('apiKey').value.trim(), model: $('model').value.trim(), autoPhoto: $('autoPhoto').checked, autoEnglish: $('autoEnglish').checked },
+        { gameOverrides: overrides, provider: $('provider').value, geminiKey: $('geminiKey').value.trim(), geminiModel: $('geminiModel').value.trim(), photoModel: $('photoModel').value.trim(), apiKey: $('apiKey').value.trim(), model: $('model').value.trim(), claudeBase, autoPhoto: $('autoPhoto').checked, autoEnglish: $('autoEnglish').checked },
         () => say('Tersimpan ✓')
       )
     );

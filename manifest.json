@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Mercari Switch Resale Analyzer",
-  "version": "0.8.12",
+  "version": "0.9.0",
   "description": "Panel analisis untung/rugi untuk listing kaset Switch di Mercari Japan (resale ke Indonesia).",
   "permissions": [
     "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ],
   "host_permissions": [
     "https://jp.mercari.com/*",
     "https://*.mercdn.net/*",
     "https://api.anthropic.com/*",
+    "https://router.classai.id/*",
     "https://generativelanguage.googleapis.com/*",
     "https://api.frankfurter.dev/*",
     "https://open.er-api.com/*"

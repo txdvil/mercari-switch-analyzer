@@ -1,5 +1,10 @@
 // Service worker: buka pengaturan + baca FOTO listing dengan Claude vision (opsional, butuh API key sendiri).
 const API = 'https://api.anthropic.com/v1/messages';
+// Router Claude (mis. Classai: https://router.classai.id): alamat tanpa /v1 di ujung. Kosong = API resmi Anthropic.
+function claudeUrl(base) {
+  const b = String(base || '').trim().replace(/\/+$/, '').replace(/\/v1(\/messages)?$/i, '');
+  return !b || /api\.anthropic\.com/i.test(b) ? API : b + '/v1/messages';
+}
 const DEFAULT_MODEL = 'claude-haiku-5-5';
 const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash';
 const MAX_SIDE = 1280;
@@ -107,7 +112,7 @@ async function fetchRetry(url, opt) {
 
 
 // Panggil penyedia AI terpilih (teks, dengan/ tanpa gambar). Mengembalikan {ok,text} atau {ok:false,error}.
-async function callAI({ provider, apiKey, model, prompt, imgs, maxTokens }) {
+async function callAI({ provider, apiKey, model, prompt, imgs, maxTokens, claudeBase }) {
   imgs = imgs || [];
   if (provider === 'gemini') {
     const parts = [];
@@ -134,14 +139,20 @@ async function callAI({ provider, apiKey, model, prompt, imgs, maxTokens }) {
     content.push({ type: 'image', source: { type: 'base64', media_type: im.media, data: im.data } });
   });
   content.push({ type: 'text', text: prompt });
-  const r = await fetchRetry(API, {
+  const url = claudeUrl(claudeBase);
+  const viaRouter = url !== API;
+  const headers = { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+  if (viaRouter) headers.authorization = 'Bearer ' + apiKey; // sebagian router membaca kunci dari sini
+  const r = await fetchRetry(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    headers,
     body: JSON.stringify({ model, max_tokens: maxTokens || 1000, messages: [{ role: 'user', content }] })
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) return { ok: false, error: `Claude API ${r.status}: ${(j.error && j.error.message) || 'gagal'}` };
-  return { ok: true, text: ((j.content || []).find((c) => c.type === 'text') || {}).text || '' };
+  if (!r.ok) return { ok: false, error: `${viaRouter ? 'Router Claude' : 'Claude API'} ${r.status}: ${(j.error && (j.error.message || j.error)) || 'gagal'}` };
+  // Sebagian router membalas format OpenAI (choices[0].message.content).
+  const text = ((j.content || []).find((c) => c.type === 'text') || {}).text || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  return { ok: true, text };
 }
 
 
@@ -194,11 +205,11 @@ function cleanTitleForAI(t) {
 }
 
 async function aiSettings(forPhoto) {
-  const st = await chrome.storage.local.get(['apiKey', 'model', 'provider', 'geminiKey', 'geminiModel', 'photoModel']);
+  const st = await chrome.storage.local.get(['apiKey', 'model', 'provider', 'geminiKey', 'geminiModel', 'photoModel', 'claudeBase']);
   const provider = st.provider === 'gemini' ? 'gemini' : 'claude';
   const apiKey = provider === 'gemini' ? st.geminiKey : st.apiKey;
   const model = provider === 'gemini' ? st.geminiModel || GEMINI_DEFAULT_MODEL : st.model || DEFAULT_MODEL;
-  return { provider, apiKey, model: forPhoto && st.photoModel ? st.photoModel : model };
+  return { provider, apiKey, model: forPhoto && st.photoModel ? st.photoModel : model, claudeBase: provider === 'claude' ? st.claudeBase || '' : '' };
 }
 
 const TRANSLATE_PROMPT = `Berikut judul game Nintendo Switch (bahasa Jepang ATAU Inggris; bisa terpotong atau berisik, karena diambil dari listing Mercari). Jika sudah Inggris, isi "en" dengan judul resmi yang benar.
@@ -233,7 +244,7 @@ Balas HANYA JSON: {"lang":"yes","note":"alasan singkat maks 15 kata"}. lang = "y
   return { ok: true, lang, note: String((parsed && parsed.note) || '').slice(0, 160), src: chunks[0] ? chunks[0].uri : '', srcTitle: chunks[0] ? chunks[0].title || '' : '' };
 }
 async function checkLangWeb(msg) {
-  const { provider, apiKey, model } = await aiSettings();
+  const { provider, apiKey, model, claudeBase } = await aiSettings();
   if (provider !== 'gemini' || !apiKey) return { ok: false, error: 'Cek bahasa via web butuh penyedia Google Gemini + API key (Pengaturan → Baca foto).' };
   const list = (msg.titles || []).filter((t) => t && t.id && t.name).slice(0, 15);
   const items = [];
@@ -251,11 +262,11 @@ async function checkLangWeb(msg) {
 }
 
 async function translateTitles(msg) {
-  const { provider, apiKey, model } = await aiSettings();
+  const { provider, apiKey, model, claudeBase } = await aiSettings();
   if (!apiKey) return { ok: false, error: 'API key belum diisi (Pengaturan → Baca foto).' };
   const titles = (msg.titles || []).map((t) => cleanTitleForAI(t).slice(0, 120)).filter(Boolean).slice(0, 12);
   if (!titles.length) return { ok: true, items: [] };
-  const r = await callAIJson({ provider, apiKey, model, prompt: TRANSLATE_PROMPT + titles.map((t, i) => `${i + 1}. ${t}`).join('\n'), maxTokens: 800 });
+  const r = await callAIJson({ provider, apiKey, model, claudeBase, prompt: TRANSLATE_PROMPT + titles.map((t, i) => `${i + 1}. ${t}`).join('\n'), maxTokens: 800 });
   if (!r.ok) return r;
   const parsed = r.parsed;
   const items = (Array.isArray(parsed.items) ? parsed.items : []).map((x) => ({
@@ -270,7 +281,7 @@ async function translateTitles(msg) {
 }
 
 async function readPhotos(msg) {
-  const { provider, apiKey, model } = await aiSettings(true);
+  const { provider, apiKey, model, claudeBase } = await aiSettings(true);
   if (!apiKey) return { ok: false, error: `API key ${provider === 'gemini' ? 'Gemini' : 'Anthropic'} belum diisi (Pengaturan → Baca foto).` };
   const groups = (msg.images || []).slice(0, 8);
   if (!groups.length) return { ok: false, error: 'Tidak ada foto yang ditemukan di halaman.' };
@@ -291,7 +302,7 @@ async function readPhotos(msg) {
   }
   if (!okImgs) return { ok: false, error: lastErr || 'Semua foto gagal diunduh.' };
   const prompt = `${msg.listingTitle ? 'Judul listing: ' + msg.listingTitle + '\n' : ''}${tiled ? 'CATATAN: setelah foto pertama, 4 gambar berikutnya adalah potongan diperbesar (kuadran kiri-atas, kanan-atas, kiri-bawah, kanan-bawah, sedikit tumpang tindih) dari foto pertama itu. Itu bagian dari foto yang sama, jangan hitung kaset dua kali.\n' : ''}${PROMPT}`;
-  const ai = await callAI({ provider, apiKey, model, prompt, imgs, maxTokens: 4000 });
+  const ai = await callAI({ provider, apiKey, model, claudeBase, prompt, imgs, maxTokens: 4000 });
   if (!ai.ok) return ai;
   const text = ai.text;
   const parsed = parseAiJson(text);
@@ -353,11 +364,11 @@ Judul:
 `;
 
 async function resolveTitles(msg) {
-  const { provider, apiKey, model } = await aiSettings();
+  const { provider, apiKey, model, claudeBase } = await aiSettings();
   if (!apiKey) return { ok: false, error: 'API key belum diisi (bagian Baca foto di atas).' };
   const titles = (msg.titles || []).map((t) => cleanTitleForAI(t).slice(0, 150)).filter(Boolean).slice(0, 25);
   if (!titles.length) return { ok: true, items: [] };
-  const r = await callAIJson({ provider, apiKey, model, prompt: RESOLVE_PROMPT + titles.map((t, i) => `${i + 1}. ${t}`).join('\n'), maxTokens: 3000 });
+  const r = await callAIJson({ provider, apiKey, model, claudeBase, prompt: RESOLVE_PROMPT + titles.map((t, i) => `${i + 1}. ${t}`).join('\n'), maxTokens: 3000 });
   if (!r.ok) return r;
   const parsed = r.parsed;
   const raw = Array.isArray(parsed.items) ? parsed.items : [];

@@ -35,6 +35,8 @@ Bahasa tiap judul di tabel yang Anda edit lewat Pengaturan bisa diberi `"verifie
   "Potongan harga jual kaset JP" (default 10%, bisa diubah di Pengaturan). Judul tanpa ✓ masih perkiraan.
 - Shopee belum bisa dicek (tidak terbaca oleh alat pencarian saya).
 
+## v0.9.0: Classai Router — di Pengaturan → Baca foto, penyedia Claude kini punya kolom **Base URL Claude**. Isi `https://router.classai.id` (pakai API key & nama model dari Classai) untuk baca foto, tebak judul Inggris, dan terjemahan lewat Classai; kosong = API resmi Anthropic. Router lain yang mendukung format `/v1/messages` juga bisa (Chrome meminta izin akses sekali). Izin baru: router.classai.id.
+
 ## v0.7.0: update judul massal di Pengaturan — tempel daftar judul Inggris (1 baris 1 judul, opsional "| min-maks" harga) ke kolom "ADA bahasa Inggris" atau "HANYA bahasa Jepang"; judul yang sudah ada hanya diubah bahasanya, judul baru dicarikan judul Jepang + variasi oleh AI (20 judul per permintaan), ada pratinjau yang bisa diedit sebelum disimpan. File baru: bulk.js. Tes: node test_bulk.js.
 
 ## v0.6.0: komentar & balasan — membaca komentar listing (pola waktu "3時間前", lencana "出品者", tautan profil), mengenali maksud balasan penjual terakhir (tawar harga / setuju / 専用 / tolak / pengiriman / pertanyaan), menghitung ulang margin bila penjual menawar harga, 11 template balasan JP (saran menurut maksud) yang bisa diisi ke kolom komentar atau disalin. TIDAK PERNAH mengirim otomatis. Tes: node test_comments.js. File baru: comments.js.
