@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Mercari Switch Resale Analyzer",
+  "version": "0.8.10",
+  "description": "Panel analisis untung/rugi untuk listing kaset Switch di Mercari Japan (resale ke Indonesia).",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://jp.mercari.com/*",
+    "https://*.mercdn.net/*",
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.frankfurter.dev/*",
+    "https://open.er-api.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://jp.mercari.com/*"
+      ],
+      "js": [
+        "data.js",
+        "analyzer.js",
+        "comments.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

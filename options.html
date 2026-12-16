@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengaturan — Mercari Switch Resale Analyzer</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #1d1d1f; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; margin-top: 28px; }
+  label { display: grid; grid-template-columns: 270px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; align-items: center; margin: 0; padding: 9px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+  label > .hint { grid-column: 2; line-height: 1.45; }
+  label > .hint:empty { display: none; }
+  label > input, label > button, label > select, label > span:not(.hint) { justify-self: start; }
+  label > input[type=text], label > input[type=password] { max-width: 100%; box-sizing: border-box; }
+  .hint { color: #666; font-size: 12px; }
+  h2 { padding-top: 14px; border-top: 2px solid #e5e7eb; }
+  p.hint { line-height: 1.5; max-width: 760px; }
+  input[type=number], select { padding: 5px; width: 110px; }
+  input[type=text], input[type=password], select, input[type=number] { border: 1px solid #c8c8cc; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  select { width: auto; min-width: 190px; }
+  textarea { width: 100%; height: 340px; font-family: ui-monospace, monospace; font-size: 12px; }
+  button { padding: 7px 14px; margin-right: 8px; cursor: pointer; }
+  #msg { margin-left: 8px; color: #15803d; }
+  #err { color: #b91c1c; margin-top: 6px; }
+  table.bk { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; } table.bk th, table.bk td { border: 1px solid #ddd; padding: 3px 5px; text-align: left; vertical-align: top; }
+  table.bk input[type=text] { width: 100%; box-sizing: border-box; } .lo { background: #fef3c7; } .er { background: #fee2e2; }
+</style>
+</head>
+<body>
+<h1>Pengaturan Mercari Switch Resale Analyzer</h1>
+
+<h2>Biaya &amp; target</h2>
+<label>Target margin (%) <input id="targetMargin" type="number" step="1"><span class="hint">Batas "AMBIL" &amp; harga maks.</span></label>
+<label>Harga jual minimum per kaset (ribu Rp) <input id="minSellK" type="number" step="10"><span class="hint">0 = nonaktif. Mis. 350 → panel menampilkan untung/rugi bila semua kaset dijual Rp350.000 (di samping analisa harga pasar).</span></label>
+<label>Kurs manual (Rp per ¥) <input id="rateManual" type="number" step="0.1"><span class="hint">0 = otomatis dari halaman Mercari.</span></label>
+<label>Sumber kurs otomatis <select id="rateSource"><option value="mercari">Label ≈Rp Mercari (lalu online)</option><option value="online">Kurs online (lalu Mercari)</option></select><span class="hint">Kurs online diambil dari Frankfurter (cadangan: ExchangeRate-API), diperbarui tiap 6 jam, tanpa API key.</span></label>
+<label>Markup kurs otomatis (%) <input id="rateMarkupPct" type="number" step="0.1"><span class="hint">Selisih kurs kartu/forwarder dari kurs pasar. Tidak dipakai bila kurs manual diisi.</span></label>
+<label>Kurs cadangan (Rp per ¥) <input id="rateFallback" type="number" step="0.1"><span class="hint">Dipakai bila kurs di halaman tak terbaca.</span></label>
+<label>Ongkir internasional per kaset (Rp) <input id="shipPerCart" type="number" step="1000"><span class="hint">Skenario tengah. Konservatif ×1,5, baik ×0,7.</span></label>
+<label>Bea + pajak (% dari barang+ongkir) <input id="dutyPct" type="number" step="0.5"><span class="hint">Skenario tengah. Cek ke forwarder Anda.</span></label>
+<label>Fee marketplace + packing (% penjualan) <input id="feePct" type="number" step="0.5"><span class="hint">Skenario tengah (konservatif +1, baik −1).</span></label>
+<label>Ongkir dalam Jepang bila 着払い (¥) <input id="domesticShipYen" type="number" step="50"><span class="hint">Ditambahkan otomatis bila ongkir tidak termasuk.</span></label>
+<label>Potongan harga jual kaset JP (%) <input id="jpDiscountPct" type="number" step="1"><span class="hint">Perkiraan: listing Tokopedia umumnya region USA/Asia.</span></label>
+<label>Harga default judul "JP saja" — rendah (ribu Rp) <input id="defJpLowK" type="number" step="5"><span class="hint">Dipakai otomatis saat menambah judul dari panel dengan pilihan "JP saja".</span></label>
+<label>Harga default judul "JP saja" — tinggi (ribu Rp) <input id="defJpHighK" type="number" step="5"><span class="hint"></span></label>
+<label>Harga default judul "EN ada" — rendah (ribu Rp) <input id="defEnLowK" type="number" step="5"><span class="hint">Dipakai otomatis saat menambah judul dari panel dengan pilihan "EN ada".</span></label>
+<label>Harga default judul "EN ada" — tinggi (ribu Rp) <input id="defEnHighK" type="number" step="5"><span class="hint"></span></label>
+<label>Nilai kaset tak dikenal — rendah (Rp) <input id="unknownLow" type="number" step="10000"><span class="hint">Untuk kaset yang hanya ada di foto.</span></label>
+<label>Nilai kaset tak dikenal — tinggi (Rp) <input id="unknownHigh" type="number" step="10000"><span class="hint"></span></label>
+<label>Posisi panel <select id="side"><option value="right">Kanan</option><option value="left">Kiri</option></select><span class="hint"></span></label>
+
+<p class="hint">Kurs online: data Frankfurter (api.frankfurter.dev) dan <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>.</p>
+<h2>Baca foto (AI) — opsional</h2>
+<p class="hint">Judul game sering hanya ada di foto. Tombol "Baca foto (AI)" di panel mengirim foto listing ke Gemini atau Claude untuk membaca judul &amp; menghitung kaset. Butuh API key milik Anda sendiri. Key disimpan hanya di browser ini (chrome.storage.local, tidak disinkronkan) dan hanya dikirim ke penyedia yang Anda pilih (generativelanguage.googleapis.com atau api.anthropic.com). Pada tier gratis Google, data bisa dipakai Google untuk meningkatkan produknya — cek kebijakan terbaru mereka. Foto yang dikirim = foto listing publik.</p>
+<label>Penyedia AI <select id="provider"><option value="gemini">Google Gemini</option><option value="claude">Claude (Anthropic)</option></select><span class="hint">Isi key & model untuk penyedia yang dipilih saja.</span></label>
+<label>API key Gemini <input id="geminiKey" type="password" style="width:300px" autocomplete="off" placeholder="AIza..."><span class="hint">Dari aistudio.google.com/apikey. Ada kuota gratis (terbatas, bisa berubah).</span></label>
+<label>Model Gemini <input id="geminiModel" type="text" style="width:220px" placeholder="gemini-2.5-flash"><span class="hint">Kosong = gemini-2.5-flash. Pakai model yang masih aktif di AI Studio.</span></label>
+<label>Model khusus BACA FOTO (opsional) <input id="photoModel" type="text" style="width:220px" placeholder="kosong = pakai model di atas"><span class="hint">Foto padat (puluhan kaset) lebih akurat dengan model yang lebih kuat (mis. varian Pro). Hanya dipakai untuk baca foto; tebak judul Inggris tetap memakai model murah. Nama model harus sesuai penyedia yang dipilih.</span></label>
+<label>API key Anthropic <input id="apiKey" type="password" style="width:300px" autocomplete="off" placeholder="sk-ant-..."><span class="hint"></span></label>
+<label>Model Claude <input id="model" type="text" style="width:220px" placeholder="claude-haiku-5-5"><span class="hint">Kosong = claude-haiku-5-5.</span></label>
+<label>Baca foto otomatis <input id="autoPhoto" type="checkbox"><span class="hint">Bila aktif, setiap membuka listing baru foto langsung dibaca (hasil disimpan, tiap listing hanya sekali). Matikan bila ingin hemat biaya.</span></label>
+<label>Cari judul Inggris otomatis <input id="autoEnglish" type="checkbox" checked><span class="hint">Judul tak dikenal dicarikan nama Inggris resminya (1 panggilan teks kecil per listing, hasil di-cache per judul). Juga memakai kuota API.</span></label>
+<label>Hapus cache hasil foto <button id="clearPhotos" type="button">Hapus</button><span class="hint"></span></label>
+
+<h2>Update judul massal — bahasa Inggris / Jepang saja</h2>
+<p class="hint">Tempel daftar judul <b>bahasa Inggris</b>, 1 baris 1 judul. Bahasa yang dimaksud adalah bahasa di <b>kaset versi Jepang</b>. Judul yang sudah ada di tabel hanya diubah bahasanya; judul baru dicarikan <b>judul Jepangnya oleh AI</b> (supaya dikenali di listing Mercari). Harga bersifat opsional: tulis <code>Judul | 500-650</code> (ribu rupiah; angka seperti 550.000 otomatis jadi 550). Anda bisa memeriksa dan mengubah hasilnya sebelum disimpan. Gunakan penyedia &amp; API key di atas; satu permintaan AI memproses 20 judul (tier gratis Gemini ada batas harian).</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div><b>Judul yang ADA bahasa Inggris</b><textarea id="bulkYes" spellcheck="false" style="height:170px" placeholder="Super Mario Odyssey&#10;Kirby and the Forgotten Land | 400-500"></textarea></div>
+  <div><b>Judul yang HANYA bahasa Jepang</b><textarea id="bulkNo" spellcheck="false" style="height:170px" placeholder="Taiko no Tatsujin: Rhythm Festival&#10;Momotaro Dentetsu"></textarea></div>
+</div>
+<label>Harga default judul baru tanpa harga (ribu Rp) <span><input id="bulkLow" type="number" value="150" style="width:70px"> – <input id="bulkHigh" type="number" value="300" style="width:70px"></span><span class="hint">Perkiraan sementara; ganti dengan harga nyata dari Tokopedia/Shopee.</span></label>
+<label>Lewati AI <input id="bulkNoAI" type="checkbox"><span class="hint">Tambahkan hanya dengan judul Inggris (tanpa judul Jepang).</span></label>
+<p><button id="bulkRun" type="button">Proses daftar</button><span id="bulkMsg" class="hint"></span></p>
+<div id="bulkPreview"></div>
+
+<h2>Tabel harga jual (JSON)</h2>
+<p class="hint">Hanya entri yang Anda ubah/tambah yang disimpan sebagai override; sisanya mengikuti data bawaan ekstensi (jadi update ekstensi tetap membawa harga &amp; bahasa baru). Harga dalam <b>ribu rupiah</b> untuk kaset only bekas di Indonesia. <code>lang</code>: yes / likely / unknown / no. <code>aliases</code>: nama yang dicari di judul+deskripsi (huruf kecil, spasi &amp; tanda baca diabaikan). Angka bawaan hanyalah perkiraan — ganti dengan harga terjual nyata dari Tokopedia/Shopee.</p>
+<textarea id="games" spellcheck="false"></textarea>
+<div id="err"></div>
+
+<p>
+  <button id="save">Simpan</button>
+  <button id="reset">Reset tabel ke bawaan</button>
+  <span id="msg"></span>
+</p>
+
+<script src="data.js"></script>
+<script src="analyzer.js"></script>
+<script src="bulk.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
