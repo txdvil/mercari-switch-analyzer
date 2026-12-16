@@ -127,3 +127,6 @@ Bahasa tiap judul di tabel yang Anda edit lewat Pengaturan bisa diberi `"verifie
 ## v0.8.11
 - Perbaikan: alias Mario & Sonic Tokyo 2020 tidak lagi memakai "東京2020オリンピック" saja (game SEGA "東京2020オリンピック The Official Video Game" sebelumnya salah terbaca sebagai Mario & Sonic). Alias baru: マリオ＆ソニック / マリソニ.
 - Judul baru: Olympic Games Tokyo 2020 – The Official Video Game (SEGA), bahasa belum pasti, harga default 75–125 rb.
+
+## v0.8.12
+- Alias "ARMS" ditambahkan untuk judul ARMS (sebelumnya hanya アームズ, nama listing yang menulis "ARMS" tidak terbaca).

@@ -173,7 +173,7 @@
   N('bayonetta2', 'Bayonetta 2', ['ベヨネッタ2', 'bayonetta 2'], 250, 380, 'likely');
   N('bayonetta3', 'Bayonetta 3', ['ベヨネッタ3', 'bayonetta 3'], 400, 520, 'likely');
   N('astral-chain', 'Astral Chain', ['アストラルチェイン', 'astral chain'], 300, 420, 'likely');
-  N('arms', 'ARMS', ['アームズ', 'nintendoswitcharms'], 180, 280, 'likely');
+  N('arms', 'ARMS', ['アームズ', 'nintendoswitcharms', 'arms'], 180, 280, 'likely');
   N('12switch', '1-2-Switch', ['1-2-switch', 'ワンツースイッチ'], 120, 200, 'likely');
   N('warioware', 'WarioWare: Get It Together!', ['ワリオウェア', 'warioware'], 300, 420, 'likely');
   N('fe-3hopes', 'Fire Emblem Warriors: Three Hopes', ['ファイアーエムブレム無双 風花雪月', '風花雪月無双', 'three hopes'], 300, 420, 'likely');
