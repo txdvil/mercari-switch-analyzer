@@ -123,3 +123,7 @@ Bahasa tiap judul di tabel yang Anda edit lewat Pengaturan bisa diberi `"verifie
 
 ## v0.8.10
 - Tambah judul dari panel: cukup pilih bahasa (JP saja / EN ada / EN ?); harga otomatis dari kisaran default (JP 75–125 rb, EN 250–350 rb), bisa diubah di Pengaturan ("Harga default judul").
+
+## v0.8.11
+- Perbaikan: alias Mario & Sonic Tokyo 2020 tidak lagi memakai "東京2020オリンピック" saja (game SEGA "東京2020オリンピック The Official Video Game" sebelumnya salah terbaca sebagai Mario & Sonic). Alias baru: マリオ＆ソニック / マリソニ.
+- Judul baru: Olympic Games Tokyo 2020 – The Official Video Game (SEGA), bahasa belum pasti, harga default 75–125 rb.

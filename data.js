@@ -35,7 +35,7 @@
     g('paper-mario', 'Paper Mario: The Thousand-Year Door', ['ペーパーマリオrpg', 'ペーパーマリオ千年', 'papermariothethousandyear'], 500, 600, 'likely'),
     g('paper-mario-ok', 'Paper Mario: The Origami King', ['ペーパーマリオオリガミキング', 'origamiking'], 350, 450, 'likely'),
     g('mario-tennis', 'Mario Tennis Aces', ['マリオテニスエース', 'mariotennisace'], 330, 430, 'likely'),
-    g('mario-sonic-2020', 'Mario & Sonic Tokyo 2020', ['東京2020オリンピック', 'mariosonicattokyo'], 250, 380, 'unknown'),
+    g('mario-sonic-2020', 'Mario & Sonic Tokyo 2020', ['マリオ＆ソニックat東京2020', 'マリオ＆ソニック 東京2020', 'マリオ&ソニック', 'マリソニ', 'mariosonicattokyo', 'mario & sonic'], 250, 380, 'unknown'),
     g('mario-golf', 'Mario Golf: Super Rush', ['マリオゴルフスーパーラッシュ', 'mariogolfsuperrush'], 300, 420, 'likely'),
     g('mario-strikers', 'Mario Strikers: Battle League', ['マリオストライカーズバトルリーグ', 'mariostrikersbattleleague'], 320, 430, 'likely'),
     g('luigi-3', "Luigi's Mansion 3", ['ルイージマンション3', 'luigismansion3'], 400, 520, 'likely'),
@@ -415,4 +415,7 @@
     if (g.id === 'fifa') { g.lang = 'unknown'; g.verified = false; g.src = ''; }
   });
   P('naruto-uns4', 'Naruto Shippuden: Ultimate Ninja Storm 4 Road to Boruto', ['NARUTO-ナルト- 疾風伝 ナルティメットストーム4 ROAD TO BORUTO', 'ナルティメットストーム4', 'ロード トゥ ボルト', 'road to boruto'], 200, 320);
+  // Perbaikan 2026-12-16: alias Mario & Sonic sebelumnya hanya "東京2020オリンピック" sehingga game SEGA
+  // "東京2020オリンピック The Official Video Game" ikut terbaca sebagai Mario & Sonic.
+  N('olympic-2020', 'Olympic Games Tokyo 2020 – The Official Video Game', ['東京2020オリンピック', '東京2020オリンピック the official video game', '東京2020オリンピック 公式ビデオゲーム', 'オリンピック公式ビデオゲーム', 'official video game'], 75, 125, 'unknown');
 })(globalThis);
